@@ -2,6 +2,7 @@ import React, { useState, KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
 import { normaliseTag } from '../utils/memoUtils';
 import { cn } from '../utils/cn';
+import { useI18n } from '../i18n/I18nContext';
 
 interface TagInputProps {
   tags: string[];
@@ -13,9 +14,11 @@ interface TagInputProps {
 export const TagInput: React.FC<TagInputProps> = ({
   tags,
   onChange,
-  placeholder = 'Add tag, e.g. work',
+  placeholder,
   className,
 }) => {
+  const { t } = useI18n();
+  const resolvedPlaceholder = placeholder ?? t('Add tag, e.g. work');
   const [inputValue, setInputValue] = useState('');
 
   const addTag = (raw: string) => {
@@ -61,7 +64,7 @@ export const TagInput: React.FC<TagInputProps> = ({
           <button
             type="button"
             onClick={() => removeTag(tag)}
-            aria-label={`Remove tag ${tag}`}
+            aria-label={t('Remove tag {tag}', { tag })}
             className="hover:text-violet-900 dark:hover:text-violet-100 transition-colors"
           >
             <X size={10} />
@@ -74,7 +77,7 @@ export const TagInput: React.FC<TagInputProps> = ({
         onChange={(e) => setInputValue(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={() => addTag(inputValue)}
-        placeholder={tags.length === 0 ? placeholder : ''}
+        placeholder={tags.length === 0 ? resolvedPlaceholder : ''}
         className="flex-1 min-w-[120px] bg-transparent outline-none text-sm text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500"
       />
     </div>

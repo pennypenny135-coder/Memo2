@@ -82,6 +82,11 @@ export function useMemos() {
     setMemos(reordered);
   }, []);
 
+  /** Replace the entire memo list (used by import). */
+  const importMemos = useCallback((newMemos: Memo[]) => {
+    setMemos(newMemos);
+  }, []);
+
   return {
     memos,
     addMemo,
@@ -91,5 +96,6 @@ export function useMemos() {
     clearCompleted,
     clearAll,
     reorderMemos,
+    importMemos,
   };
 }

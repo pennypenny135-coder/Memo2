@@ -2,6 +2,7 @@ import React from 'react';
 import { MemoColor } from '../types/memo';
 import { MEMO_COLORS, COLOR_SWATCHES, COLOR_LABELS } from '../utils/memoUtils';
 import { cn } from '../utils/cn';
+import { useI18n } from '../i18n/I18nContext';
 
 interface ColorPickerProps {
   value: MemoColor;
@@ -10,14 +11,15 @@ interface ColorPickerProps {
 }
 
 export const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, className }) => {
+  const { t } = useI18n();
   return (
     <div className={cn('flex items-center gap-2 flex-wrap', className)}>
       {MEMO_COLORS.map((color) => (
         <button
           key={color}
           type="button"
-          title={COLOR_LABELS[color]}
-          aria-label={`Color: ${COLOR_LABELS[color]}`}
+          title={t(COLOR_LABELS[color])}
+          aria-label={`${t('Color')}: ${t(COLOR_LABELS[color])}`}
           aria-pressed={value === color}
           onClick={() => onChange(color)}
           className={cn(
