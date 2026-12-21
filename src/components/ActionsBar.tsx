@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trash2, CheckCircle } from 'lucide-react';
 import { ConfirmDialog } from './ConfirmDialog';
 import { cn } from '../utils/cn';
+import { useI18n } from '../i18n/I18nContext';
 
 interface ActionsBarProps {
   totalCount: number;
@@ -16,6 +17,7 @@ export const ActionsBar: React.FC<ActionsBarProps> = ({
   onClearCompleted,
   onClearAll,
 }) => {
+  const { t } = useI18n();
   const [dialog, setDialog] = useState<null | 'completed' | 'all'>(null);
 
   const handleConfirm = () => {
@@ -30,10 +32,10 @@ export const ActionsBar: React.FC<ActionsBarProps> = ({
     <>
       <div className="flex items-center justify-between">
         <p className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-          {totalCount} memo{totalCount !== 1 ? 's' : ''}
+          {t('{count} memos', { count: totalCount })}
           {completedCount > 0 && (
             <span className="ml-1">
-              · {completedCount} done
+              · {t('{count} done', { count: completedCount })}
             </span>
           )}
         </p>
@@ -49,7 +51,7 @@ export const ActionsBar: React.FC<ActionsBarProps> = ({
               )}
             >
               <CheckCircle size={13} />
-              Clear done ({completedCount})
+              {t('Clear done ({count})', { count: completedCount })}
             </button>
           )}
           <button
@@ -62,16 +64,18 @@ export const ActionsBar: React.FC<ActionsBarProps> = ({
             )}
           >
             <Trash2 size={13} />
-            Clear all
+            {t('Clear all')}
           </button>
         </div>
       </div>
 
       <ConfirmDialog
         open={dialog === 'completed'}
-        title="Clear completed memos?"
-        description={`This will permanently remove ${completedCount} completed memo${completedCount !== 1 ? 's' : ''}. This cannot be undone.`}
-        confirmLabel="Clear done"
+        title={t('Clear completed memos?')}
+        description={t('This will permanently remove {count} completed memo(s). This cannot be undone.', {
+          count: completedCount,
+        })}
+        confirmLabel={t('Clear done')}
         variant="warning"
         onConfirm={handleConfirm}
         onCancel={() => setDialog(null)}
@@ -79,9 +83,11 @@ export const ActionsBar: React.FC<ActionsBarProps> = ({
 
       <ConfirmDialog
         open={dialog === 'all'}
-        title="Clear all memos?"
-        description={`This will permanently remove all ${totalCount} memo${totalCount !== 1 ? 's' : ''}. This cannot be undone.`}
-        confirmLabel="Clear all"
+        title={t('Clear all memos?')}
+        description={t('This will permanently remove all {count} memo(s). This cannot be undone.', {
+          count: totalCount,
+        })}
+        confirmLabel={t('Clear all')}
         variant="danger"
         onConfirm={handleConfirm}
         onCancel={() => setDialog(null)}
