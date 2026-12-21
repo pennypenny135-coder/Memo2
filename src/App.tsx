@@ -4,6 +4,7 @@ import { AddMemoForm } from './components/AddMemoForm';
 import { MemoBoard } from './components/MemoBoard';
 import { FilterBar } from './components/FilterBar';
 import { ActionsBar } from './components/ActionsBar';
+import { DataBar } from './components/DataBar';
 import { EditMemoDialog } from './components/EditMemoDialog';
 import { useMemos } from './hooks/useMemos';
 import { useTheme } from './hooks/useTheme';
@@ -22,6 +23,7 @@ function App() {
     clearCompleted,
     clearAll,
     reorderMemos,
+    importMemos,
   } = useMemos();
 
   const {
@@ -36,12 +38,8 @@ function App() {
 
   const [editingMemo, setEditingMemo] = useState<Memo | null>(null);
 
-  // Filtered memos for display
   const filteredMemos = useMemo(() => filterMemos(memos, filter), [memos, filter]);
-
-  // All unique tags across all memos
   const allTags = useMemo(() => collectAllTags(memos), [memos]);
-
   const completedCount = memos.filter((m) => m.completed).length;
 
   const handleTagClick = (tag: string) => {
@@ -60,10 +58,10 @@ function App() {
       <Header theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-        {/* Add Memo */}
         <AddMemoForm onAdd={addMemo} />
 
-        {/* Filter Bar — only show if there are memos or tags */}
+        <DataBar memos={memos} onImport={importMemos} />
+
         {(memos.length > 0 || isFiltered) && (
           <FilterBar
             filter={filter}
@@ -79,7 +77,6 @@ function App() {
           />
         )}
 
-        {/* Actions bar — count + clear buttons */}
         {memos.length > 0 && (
           <ActionsBar
             totalCount={memos.length}
@@ -89,7 +86,6 @@ function App() {
           />
         )}
 
-        {/* Memo Board */}
         <MemoBoard
           memos={filteredMemos}
           allMemos={memos}
@@ -103,7 +99,6 @@ function App() {
         />
       </main>
 
-      {/* Edit Dialog */}
       <EditMemoDialog
         memo={editingMemo}
         onSave={handleSaveEdit}
