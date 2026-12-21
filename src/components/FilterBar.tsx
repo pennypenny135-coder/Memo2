@@ -3,6 +3,7 @@ import { X, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import { FilterState, FilterStatus, MemoColor } from '../types/memo';
 import { MEMO_COLORS, COLOR_LABELS, COLOR_SWATCHES } from '../utils/memoUtils';
 import { cn } from '../utils/cn';
+import { useI18n } from '../i18n/I18nContext';
 
 interface FilterBarProps {
   filter: FilterState;
@@ -17,11 +18,11 @@ interface FilterBarProps {
   filteredCount: number;
 }
 
-const STATUS_OPTS: { value: FilterStatus; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'completed', label: 'Done' },
-  { value: 'untagged', label: 'Untagged' },
+const STATUS_KEYS: { value: FilterStatus; labelKey: string }[] = [
+  { value: 'all', labelKey: 'All' },
+  { value: 'active', labelKey: 'Active' },
+  { value: 'completed', labelKey: 'Done' },
+  { value: 'untagged', labelKey: 'Untagged' },
 ];
 
 export const FilterBar: React.FC<FilterBarProps> = ({
@@ -36,16 +37,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   totalCount,
   filteredCount,
 }) => {
+  const { t } = useI18n();
   const [colorExpanded, setColorExpanded] = useState(false);
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 space-y-3">
-      {/* Header row */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Filter size={14} className="text-gray-400" />
           <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-            Filter
+            {t('Filter')}
           </span>
           {isFiltered && (
             <span className="text-xs text-violet-600 dark:text-violet-400 font-medium">
@@ -60,14 +61,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 rounded"
           >
             <X size={12} />
-            Clear
+            {t('Clear')}
           </button>
         )}
       </div>
 
-      {/* Status pills */}
       <div className="flex flex-wrap gap-1.5">
-        {STATUS_OPTS.map((opt) => (
+        {STATUS_KEYS.map((opt) => (
           <button
             key={opt.value}
             type="button"
@@ -81,12 +81,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
             )}
           >
-            {opt.label}
+            {t(opt.labelKey)}
           </button>
         ))}
       </div>
 
-      {/* Tag filters */}
       {allTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {allTags.map((tag) => (
@@ -109,7 +108,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         </div>
       )}
 
-      {/* Color filter section */}
       <div>
         <button
           type="button"
@@ -117,27 +115,26 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 rounded"
         >
           {colorExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-          Color filter
+          {t('Color filter')}
           {(filter.colors.length > 0 || filter.excludeColors.length > 0) && (
             <span className="ml-1 px-1.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 text-[10px]">
-              active
+              {t('active')}
             </span>
           )}
         </button>
 
         {colorExpanded && (
           <div className="mt-2.5 space-y-2">
-            {/* Include colors */}
             <div>
               <p className="text-[10px] font-medium text-gray-400 dark:text-gray-500 mb-1.5 uppercase tracking-wider">
-                Show only
+                {t('Show only')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {MEMO_COLORS.map((color) => (
                   <button
                     key={color}
                     type="button"
-                    title={`Show only ${COLOR_LABELS[color]}`}
+                    title={t('Show only {color}', { color: t(COLOR_LABELS[color]) })}
                     aria-pressed={filter.colors.includes(color)}
                     onClick={() => onToggleColorInclude(color)}
                     className={cn(
@@ -149,23 +146,22 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     )}
                   >
                     <span className={cn('w-2.5 h-2.5 rounded-full flex-shrink-0', COLOR_SWATCHES[color])} />
-                    {COLOR_LABELS[color]}
+                    {t(COLOR_LABELS[color])}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Exclude colors */}
             <div>
               <p className="text-[10px] font-medium text-gray-400 dark:text-gray-500 mb-1.5 uppercase tracking-wider">
-                Exclude
+                {t('Exclude')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {MEMO_COLORS.map((color) => (
                   <button
                     key={color}
                     type="button"
-                    title={`Exclude ${COLOR_LABELS[color]}`}
+                    title={t('Exclude {color}', { color: t(COLOR_LABELS[color]) })}
                     aria-pressed={filter.excludeColors.includes(color)}
                     onClick={() => onToggleColorExclude(color)}
                     className={cn(
@@ -177,7 +173,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     )}
                   >
                     <span className={cn('w-2.5 h-2.5 rounded-full flex-shrink-0 opacity-50', COLOR_SWATCHES[color])} />
-                    not {COLOR_LABELS[color]}
+                    {t('not {color}', { color: t(COLOR_LABELS[color]) })}
                   </button>
                 ))}
               </div>
