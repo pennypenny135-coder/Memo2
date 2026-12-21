@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { cn } from '../utils/cn';
+import { useI18n } from '../i18n/I18nContext';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -17,12 +18,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useI18n();
+  const confirmText = confirmLabel ?? t('Confirm');
+  const cancelText = cancelLabel ?? t('Cancel');
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -45,14 +49,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       aria-modal="true"
       aria-labelledby="confirm-title"
     >
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         onClick={onCancel}
         aria-hidden="true"
       />
-
-      {/* Dialog */}
       <div className="relative z-10 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-scale-in">
         <div className="flex items-start gap-4">
           <div
@@ -83,7 +84,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onCancel}
             className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
           >
-            {cancelLabel}
+            {cancelText}
           </button>
           <button
             type="button"
@@ -95,7 +96,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 : 'bg-amber-500 hover:bg-amber-600 focus-visible:ring-amber-400'
             )}
           >
-            {confirmLabel}
+            {confirmText}
           </button>
         </div>
       </div>
