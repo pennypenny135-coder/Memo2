@@ -6,8 +6,8 @@ import { Memo, MemoColor } from '../types/memo';
 
 import { TagChips } from './TagChips';
 import { cn } from '../utils/cn';
+import { useI18n } from '../i18n/I18nContext';
 
-/* ── Color maps ────────────────────────────────────── */
 const CARD_BG: Record<MemoColor, string> = {
   yellow: 'bg-amber-100 border-amber-300/80 dark:bg-amber-950/70 dark:border-amber-700/60',
   pink:   'bg-rose-100 border-rose-300/80 dark:bg-rose-950/70 dark:border-rose-700/60',
@@ -33,6 +33,7 @@ export const MemoCard: React.FC<MemoCardProps> = ({
   onDelete,
   onTagClick,
 }) => {
+  const { t, lang } = useI18n();
   const {
     attributes,
     listeners,
@@ -63,12 +64,11 @@ export const MemoCard: React.FC<MemoCardProps> = ({
         'animate-memo-in'
       )}
     >
-      {/* Drag handle — top right */}
       <button
         type="button"
         {...attributes}
         {...listeners}
-        aria-label="Drag to reorder"
+        aria-label={t('Drag to reorder')}
         className={cn(
           'absolute top-2 right-2 p-1 rounded-md touch-none',
           'opacity-0 group-hover:opacity-50 hover:!opacity-100 transition-opacity',
@@ -80,15 +80,13 @@ export const MemoCard: React.FC<MemoCardProps> = ({
       </button>
 
       <div className="p-4">
-        {/* Completed badge */}
         {memo.completed && (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 mb-2">
             <Check size={9} strokeWidth={3} />
-            Done
+            {t('Done')}
           </span>
         )}
 
-        {/* Title */}
         {memo.title && (
           <h3
             className={cn(
@@ -100,7 +98,6 @@ export const MemoCard: React.FC<MemoCardProps> = ({
           </h3>
         )}
 
-        {/* Content */}
         {memo.content && (
           <p
             className={cn(
@@ -112,7 +109,6 @@ export const MemoCard: React.FC<MemoCardProps> = ({
           </p>
         )}
 
-        {/* Tags */}
         <TagChips
           tags={memo.tags}
           color={memo.color}
@@ -120,24 +116,20 @@ export const MemoCard: React.FC<MemoCardProps> = ({
           small
         />
 
-        {/* Footer */}
         <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-black/5 dark:border-white/10">
-          {/* Timestamp */}
           <span className="text-[10px] text-gray-400 dark:text-gray-500 select-none">
-            {new Date(memo.updatedAt).toLocaleDateString(undefined, {
+            {new Date(memo.updatedAt).toLocaleDateString(lang === 'zh' ? 'zh-Hant' : 'en-US', {
               month: 'short',
               day: 'numeric',
             })}
           </span>
 
-          {/* Action buttons */}
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-            {/* Complete toggle */}
             <button
               type="button"
               onClick={() => onToggleComplete(memo.id)}
-              aria-label={memo.completed ? 'Mark as active' : 'Mark as done'}
-              title={memo.completed ? 'Mark as active' : 'Mark as done'}
+              aria-label={memo.completed ? t('Mark as active') : t('Mark as done')}
+              title={memo.completed ? t('Mark as active') : t('Mark as done')}
               className={cn(
                 'p-1.5 rounded-lg transition-all',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current',
@@ -149,23 +141,21 @@ export const MemoCard: React.FC<MemoCardProps> = ({
               <Check size={13} strokeWidth={2.5} />
             </button>
 
-            {/* Edit */}
             <button
               type="button"
               onClick={() => onEdit(memo)}
-              aria-label="Edit memo"
-              title="Edit memo"
+              aria-label={t('Edit memo')}
+              title={t('Edit memo')}
               className="p-1.5 rounded-lg text-gray-400 hover:bg-black/10 dark:hover:bg-white/10 hover:text-gray-700 dark:hover:text-gray-200 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
             >
               <Edit2 size={13} />
             </button>
 
-            {/* Delete */}
             <button
               type="button"
               onClick={() => onDelete(memo.id)}
-              aria-label="Delete memo"
-              title="Delete memo"
+              aria-label={t('Delete memo')}
+              title={t('Delete memo')}
               className="p-1.5 rounded-lg text-gray-400 hover:bg-red-100/60 dark:hover:bg-red-900/30 hover:text-red-500 dark:hover:text-red-400 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
             >
               <Trash2 size={13} />
@@ -177,7 +167,6 @@ export const MemoCard: React.FC<MemoCardProps> = ({
   );
 };
 
-/* ── Drag Overlay clone ─────────────────────────────── */
 export const MemoCardDragOverlay: React.FC<{ memo: Memo }> = ({ memo }) => {
   return (
     <div
